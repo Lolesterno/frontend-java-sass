@@ -1,4 +1,5 @@
 import { useAdminStore } from "@/store/useAdminStore";
+import { readApiError } from "@/lib/httpError";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080/api/v1';
 
@@ -24,8 +25,7 @@ export async function adminRequest<T>(
     }
 
     if (!res.ok) {
-        const error = await res.text();
-        throw new Error(error || `HTTP ${res.status}`)
+        throw await readApiError(res);
     }
 
     if (res.status === 204) return null as T

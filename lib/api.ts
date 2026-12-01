@@ -1,9 +1,13 @@
 import { useAppStore } from "@/store/useAppStore";
+import { readApiError } from "@/lib/httpError";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080/api/v1';
 
 let isRefreshing = false;
 let refreshQueue: Array<(token: string) => void> = [];
+
+/** Endpoints donde un 401 significa credenciales incorrectas, no una sesión caducada. */
+const CREDENTIAL_PATHS = ['/auth/login', '/auth/register', '/auth/refresh'];
 
 async function doRefresh(): Promise<string | null> {
     const { refreshToken, setTokens, logout } = useAppStore.getState();
@@ -66,7 +70,7 @@ export async function apiRequest<T>(
 
     let res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
 
-    if (res.status === 401) {
+    if (res.status === 401 && accessToken && !CREDENTIAL_PATHS.includes(path)) {
         const newToken = await refreshTokenOnce();
 
         if (!newToken) throw new Error('Sesion expired');
@@ -76,8 +80,7 @@ export async function apiRequest<T>(
     }
 
     if (!res.ok) {
-        const error = await res.text();
-        throw new Error(error || `HTTP ${res.status}`)
+        throw await readApiError(res);
     }
 
     if (res.status === 204) return null as T
