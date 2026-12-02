@@ -1,7 +1,7 @@
 import { ChatMsg, MeetMessage, Participant, WaitingParticipant } from "@/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const MEET_WS_URL = process.env.NEXT_PUBLIC_MEET_WS_URL ?? 'ws://localhost:8008';
+const MEET_WS_URL = process.env.NEXT_PUBLIC_MEET_WS_URL ?? 'ws://localhost:8080';
 
 const STUN_SERVERS = {
     iceServers: [
